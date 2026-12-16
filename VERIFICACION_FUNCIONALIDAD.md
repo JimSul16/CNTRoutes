@@ -21,7 +21,14 @@ Las capturas de evidencia se guardan en [`docs/evidencias/`](docs/evidencias/).
 |---|---|---|
 | Análisis estático | `flutter analyze` | ✅ No issues found |
 | Pruebas unitarias (detector de caídas + API de clima) | `flutter test` | ✅ 9/9 pruebas pasan |
-| Compilación del APK por terminal | `scripts\build_apk.ps1` (`flutter build apk --release`) | ✅ `app-release.apk` (54,6 MB) generado el 16/12/2026; falta recompilar con `env.json` |
+| Compilación del APK por terminal | `scripts\build_apk.ps1` (`flutter build apk --release --dart-define-from-file=env.json`) | ✅ `app-release.apk` (54,6 MB) con las llaves de Supabase, 16/12/2026 |
+| Login andinista por RPC | `POST /rest/v1/rpc/iniciar_sesion` (andinista / 1234) | ✅ devuelve `{"id":"andinista","rol":"andinista"}` |
+| Login rescatista por RPC | `POST /rest/v1/rpc/iniciar_sesion` (rescatista / 4321) | ✅ devuelve `{"id":"rescatista","rol":"rescatista"}` |
+| PIN incorrecto | `iniciar_sesion` (andinista / 0000) | ✅ devuelve `[]`, la app muestra "Usuario o PIN incorrectos" |
+| Tabla de usuarios protegida | `GET /rest/v1/usuarios` con la llave pública | ✅ `permission denied` (el PIN no se expone) |
+| Tablas del chat, posiciones, eventos y logs | `GET` en cada tabla, `POST` en `logs` | ✅ HTTP 200 y 201 |
+| Refugios cargados | `GET /rest/v1/refugios` | ✅ 5 refugios |
+| API de clima | `GET api.open-meteo.com` en el Refugio Whymper | ✅ responde temperatura y viento; la URL de falla forzada responde 404 |
 
 ---
 
