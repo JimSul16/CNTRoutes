@@ -14,6 +14,34 @@ Dos roles:
 | Sensor | `sensors_plus` (acelerómetro) · `geolocator` (GPS) |
 | Estado | `provider` (MVVM) |
 
+## Capturas
+
+Tomadas en un TECNO LH7n con Android 14. Las 17 capturas están en [`docs/evidencias`](docs/evidencias) y cada escenario se detalla en [VERIFICACION_FUNCIONALIDAD.md](VERIFICACION_FUNCIONALIDAD.md).
+
+| Inicio de sesión | Andinista | Rescatista |
+|:---:|:---:|:---:|
+| <img src="docs/evidencias/01-pantalla-login.png" width="220"> | <img src="docs/evidencias/07-seguimiento-gps.png" width="220"> | <img src="docs/evidencias/09-clima.png" width="220"> |
+
+**Detección de caídas**
+
+| Cuenta regresiva (20 s) | “Estoy bien” | Sin respuesta |
+|:---:|:---:|:---:|
+| <img src="docs/evidencias/04-cuenta-regresiva.png" width="220"> | <img src="docs/evidencias/05-estoy-bien.png" width="220"> | <img src="docs/evidencias/06-sin-respuesta-andinista.png" width="220"> |
+
+| Aviso al rescatista | Alerta en el chat | Sensor en vivo (REAL) |
+|:---:|:---:|:---:|
+| <img src="docs/evidencias/06-aviso-rescatista.png" width="220"> | <img src="docs/evidencias/06-alerta-chat.png" width="220"> | <img src="docs/evidencias/03-sensor-real.png" width="220"> |
+
+**Permisos, clima y bitácora**
+
+| Permiso denegado | Clima | Falla de la API |
+|:---:|:---:|:---:|
+| <img src="docs/evidencias/08-permiso-denegado-botones.png" width="220"> | <img src="docs/evidencias/09-clima.png" width="220"> | <img src="docs/evidencias/10-error-clima.png" width="220"> |
+
+| Bitácora: eventos | Bitácora: sistema | Cerrar sesión |
+|:---:|:---:|:---:|
+| <img src="docs/evidencias/12-bitacora-eventos.png" width="220"> | <img src="docs/evidencias/12-bitacora-sistema.png" width="220"> | <img src="docs/evidencias/02-dialogo-salir.png" width="220"> |
+
 ## Arquitectura
 
 ```
