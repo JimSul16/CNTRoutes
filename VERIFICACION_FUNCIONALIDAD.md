@@ -10,8 +10,9 @@ Las capturas de evidencia se guardan en [`docs/evidencias/`](docs/evidencias/).
 | Backend | Supabase (Postgres + Realtime), sin Supabase Auth |
 | API externa | Open-Meteo (gratuita, sin llave) |
 | Mapa | flutter_map + OpenStreetMap / OpenTopoMap |
-| Dispositivo A (andinista) | _pendiente: modelo / Android_ |
-| Dispositivo B (rescatista) | _pendiente: modelo / Android_ |
+| Dispositivo A (ambos roles) | TECNO LH7n · Android 14 · instalado y controlado por depuración inalámbrica (`adb` por Wi-Fi) |
+| Dispositivo B (rescatista) | _pendiente: segundo teléfono para mapa en vivo y chat entre dispositivos_ |
+| Fecha de prueba | 16/12/2026, 15:50–15:57 (hora de Ecuador) |
 | APK | `build/app/outputs/flutter-apk/app-release.apk` |
 
 **Estado:** ✅ verificado · ⏳ pendiente de probar en dispositivo · ❌ falla
@@ -42,7 +43,7 @@ Escenario: Entrar por rol
 ```
 | Cómo lo probé | Resultado | Evidencia |
 |---|---|---|
-| En el teléfono A elegí "Andinista" y usé el PIN 1234. En el B elegí "Rescatista" y usé el PIN 4321. También probé un PIN incorrecto. | ⏳ | `docs/evidencias/01-login-andinista.png`, `01-login-rescatista.png`, `01-pin-incorrecto.png` |
+| Instalé el APK y controlé el teléfono desde la PC por `adb` inalámbrico. Elegí "Andinista" con el PIN 1234; después de salir, "Rescatista" con el PIN 4321. El PIN incorrecto lo probé contra la RPC `iniciar_sesion`. | ✅ El andinista entró a "Ascenso" (sensor, GPS, caídas). El rescatista entró a "Refugio" (mapa, clima, chat). Un PIN incorrecto devuelve `[]` en la RPC. | `01-pantalla-login.png`, `01-login-andinista.png`, `06-aviso-rescatista.png` |
 
 ## 2. Salir del rol
 ```gherkin
@@ -55,7 +56,7 @@ Escenario: Salir del rol
 ```
 | Cómo lo probé | Resultado | Evidencia |
 |---|---|---|
-| Pulsé el ícono de salir y confirmé. En Supabase revisé que en `posiciones` no se agregan más filas después de la hora de salida. En `eventos` aparece `salida` y en `logs` el mensaje "Se detuvo el envío de posiciones". | ⏳ | `02-dialogo-salir.png`, `02-tabla-posiciones.png` |
+| Con el seguimiento activo pulsé el ícono de salir y confirmé. Esperé 40 s y consulté `posiciones`, `eventos` y `logs` en Supabase. | ✅ Evento `salida` a las 20:55:09 UTC con el log "Se detuvo el envío de posiciones (10 enviadas)". La última posición es de las 20:55:01; hasta la consulta de las 20:55:51 no llegó ninguna otra (tocaban 20:55:16, :31 y :46). | `02-dialogo-salir.png`, `02-despues-de-salir.png` |
 
 ## 3. Lectura del sensor
 ```gherkin
@@ -67,7 +68,7 @@ Escenario: Lectura del sensor
 ```
 | Cómo lo probé | Resultado | Evidencia |
 |---|---|---|
-| Moví el teléfono y vi cambiar X, Y, Z, el valor total en g y el gráfico. La etiqueta indica **REAL** en un teléfono físico y **FICTICIO** si no hay sensor (la app cambia a datos simulados a los 2 s). | ⏳ | `03-sensor-real.png`, `03-sensor-ficticio.png` |
+| Abrí la pantalla del andinista en el teléfono físico y comparé capturas sucesivas: X pasó de −0.05 a −0.06 y −0.09, e Y de 1.20 a 1.18, con el gráfico avanzando. La app cambia a datos simulados si no recibe nada del sensor en 2 s. | ✅ Etiqueta **REAL** y "Sensor físico del teléfono": X −0.05, Y 1.20, Z 9.76 m/s², 1.00 g, actualizándose en vivo (log `Acelerómetro en modo REAL`). El modo FICTICIO está implementado para equipos sin sensor, pero no se capturó porque el teléfono sí tiene acelerómetro. | `03-sensor-real.png` |
 
 ## 4. Posible caída
 ```gherkin
@@ -79,7 +80,7 @@ Escenario: Posible caída
 ```
 | Cómo lo probé | Resultado | Evidencia |
 |---|---|---|
-| a) Pulsé **Simular caída**. b) Dejé caer el teléfono sobre una cama: la caída libre (< 0,45 g) seguida de un impacto (> 2,5 g) en menos de 1,2 s activa la detección. La lógica también está cubierta por `test/detector_caida_test.dart`. | ⏳ (lógica ✅ con pruebas unitarias) | `04-cuenta-regresiva.png`, `04-evento-posible-caida.png` |
+| Pulsé **Simular caída**. La detección real (caída libre < 0,45 g seguida de un impacto > 2,5 g en menos de 1,2 s) la cubre `test/detector_caida_test.dart` (5 casos ✅). | ✅ Con "Simular caída" apareció "Caída simulada" con la cuenta en curso y el botón ESTOY BIEN. Se guardó el evento `posible_caida` con la posición. La detección por movimiento real está cubierta por las pruebas unitarias. | `04-cuenta-regresiva.png`, `12-bitacora-eventos.png` |
 
 ## 5. El andinista está bien
 ```gherkin
@@ -92,7 +93,7 @@ Escenario: El andinista está bien
 ```
 | Cómo lo probé | Resultado | Evidencia |
 |---|---|---|
-| Durante la cuenta pulsé **ESTOY BIEN**. El andinista ve el mensaje "No se avisó al rescatista". El teléfono del rescatista no muestra aviso y el chat no recibe ninguna alerta. | ⏳ | `05-estoy-bien.png`, `05-rescatista-sin-aviso.png` |
+| Durante la cuenta pulsé **ESTOY BIEN**. Revisé el panel, el chat y la tabla `eventos`. | ✅ Apareció "Confirmaste que estás bien. No se avisó al rescatista." Se guardó el evento `estoy_bien` ("Respondió con 12 s restantes") y no hubo mensaje de alerta en el chat. | `05-estoy-bien.png`, `12-bitacora-eventos.png` |
 
 ## 6. Sin respuesta
 ```gherkin
@@ -106,7 +107,7 @@ Escenario: Sin respuesta
 ```
 | Cómo lo probé | Resultado | Evidencia |
 |---|---|---|
-| Dejé que la cuenta llegara a 0. En el teléfono del rescatista apareció el aviso rojo "¡Posible caída sin respuesta!" (con vibración) y una alerta en el chat. En `eventos` quedó una fila `caida_sin_respuesta` con latitud y longitud. El aviso desaparece al pulsar **Atendida**. | ⏳ | `06-aviso-rescatista.png`, `06-alerta-chat.png`, `06-evento-bd.png` |
+| Volví a simular la caída y no respondí. Revisé el panel del andinista, el chat y la tabla `eventos`. Después entré como rescatista en el mismo teléfono. | ✅ Evento `caida_sin_respuesta` (−0.2109787, −78.488023) a las 15:54:27. En el chat apareció "ALERTA DEL SISTEMA". Al entrar como rescatista se muestra el aviso "¡Posible caída sin respuesta!" con los botones Ver en mapa y Atendida. | `06-sin-respuesta-andinista.png`, `06-alerta-chat.png`, `06-aviso-rescatista.png` |
 
 ## 7. Seguimiento en el mapa
 ```gherkin
@@ -118,7 +119,7 @@ Escenario: Seguimiento en el mapa
 ```
 | Cómo lo probé | Resultado | Evidencia |
 |---|---|---|
-| Caminé con el teléfono A, o cambié la ubicación en *Extended controls → Location* del emulador. Cada 15 s se agrega una fila en `posiciones`. En el teléfono B el marcador se desliza con animación y se dibuja el recorrido, sin recargar la pantalla. | ⏳ | `07-mapa-antes.png`, `07-mapa-despues.png`, `07-tabla-posiciones.png` |
+| Concedí el permiso ("Mientras la app está en uso"), esperé 35 s y consulté la tabla `posiciones`. Luego abrí el mapa del rescatista. | ✅ Guardado cada 15 s: filas a las 20:52:47, 20:53:01 y 20:53:16 UTC; la app muestra "Posiciones enviadas: 3" y luego 10. El rescatista ve el marcador y el recorrido en el mapa. ⏳ Falta ver el marcador moverse en vivo en un segundo teléfono. | `07-seguimiento-gps.png`, `06-aviso-rescatista.png` |
 
 ## 8. Permiso denegado
 ```gherkin
@@ -130,7 +131,7 @@ Escenario: Permiso denegado
 ```
 | Cómo lo probé | Resultado | Evidencia |
 |---|---|---|
-| Denegué el permiso en el diálogo de Android. Apareció la tarjeta "Se necesita tu ubicación" con los botones **Conceder permiso** y **Abrir ajustes**. Se registró el evento `permiso_denegado`. Al conceder el permiso desde Ajustes y volver a la app, el seguimiento empieza solo. | ⏳ | `08-permiso-denegado.png` |
+| Al primer ingreso del andinista pulsé "No permitir" en el diálogo de Android. Luego pulsé **Conceder permiso**. | ✅ Al pulsar "No permitir" apareció "Se necesita tu ubicación" con su explicación y los botones Conceder permiso y Abrir ajustes. Se guardó el evento `permiso_denegado`. Con "Conceder permiso" volvió a salir el diálogo de Android y, al aceptar, empezó el seguimiento. | `08-permiso-denegado.png`, `08-permiso-denegado-botones.png` |
 
 ## 9. Consulta del clima
 ```gherkin
@@ -141,7 +142,7 @@ Escenario: Consulta del clima
 ```
 | Cómo lo probé | Resultado | Evidencia |
 |---|---|---|
-| En el mapa pulsé **Clima**. Se muestran la temperatura, la sensación térmica, el viento (km/h, dirección y ráfagas) y la condición, todo de Open-Meteo. La conversión de la respuesta está cubierta por `test/clima_repository_test.dart`. | ⏳ (lógica ✅) | `09-clima.png` |
+| Como rescatista, en el mapa pulsé **Clima** (Open-Meteo). La conversión de la respuesta también la cubre `test/clima_repository_test.dart`. | ✅ En la posición del andinista: 18.6 °C (sensación 17.8 °C), viento 10 km/h NE, ráfagas 34, llovizna. | `09-clima.png` |
 
 ## 10. Falla de la API del clima
 ```gherkin
@@ -153,7 +154,7 @@ Escenario: Falla de la API del clima
 ```
 | Cómo lo probé | Resultado | Evidencia |
 |---|---|---|
-| a) Activé **Modo prueba: forzar falla de la API** (consulta una URL inválida y devuelve HTTP 404). b) Activé el modo avión. En ambos casos apareció la tarjeta roja de error con **Reintentar**, y en la Bitácora del sistema el log `ERROR [clima]`. Las pruebas unitarias cubren el error HTTP, la falta de red y el modo de falla forzada. | ⏳ (lógica ✅) | `10-error-clima.png`, `10-log-error.png` |
+| Activé **Modo prueba: forzar falla de la API** (consulta una URL inválida) y pulsé **Clima**. Las pruebas unitarias también cubren el error HTTP, la falta de red y el modo de falla forzada. | ✅ Con el modo de prueba activo apareció "No se pudo consultar el clima. El servicio de clima respondió con un error (HTTP 404)" con Reintentar. Se registró el log `ERROR [clima] Falla de la API del clima`. | `10-error-clima.png`, `12-bitacora-sistema.png` |
 
 ## 11. Mensajes en tiempo real
 ```gherkin
@@ -164,7 +165,7 @@ Escenario: Mensajes en tiempo real
 ```
 | Cómo lo probé | Resultado | Evidencia |
 |---|---|---|
-| Con el chat abierto en A y en B, envié mensajes en ambos sentidos. Cada mensaje aparece en el otro teléfono en menos de 1 s, con animación, gracias a Supabase Realtime. | ⏳ | `11-chat-a.png`, `11-chat-b.png` |
+| Pendiente: abrir el chat en dos teléfonos a la vez y enviar mensajes en ambos sentidos. | ⏳ El historial muestra mensajes de ambos roles ("Holaaa" a las 15:41 y "Como estas bro xD" a las 15:42), pero falta capturar los dos teléfonos con el chat abierto a la vez. | `06-alerta-chat.png` (historial); pendientes `11-chat-a.png`, `11-chat-b.png` |
 
 ## 12. Historial y mensajes del sistema
 ```gherkin
@@ -177,4 +178,4 @@ Escenario: Historial y mensajes del sistema
 ```
 | Cómo lo probé | Resultado | Evidencia |
 |---|---|---|
-| Abrí **Bitácora → Eventos** y **Bitácora → Sistema**. Luego cerré sesión, volví a entrar y el chat seguía con su historial. Revisé las tablas `mensajes`, `eventos` y `logs` en Supabase. | ⏳ | `12-bitacora-eventos.png`, `12-bitacora-sistema.png`, `12-tablas-supabase.png` |
+| Abrí **Bitácora → Eventos** y **Bitácora → Sistema**, y consulté la tabla `eventos` en Supabase. El chat, al abrirse, cargó los mensajes de una sesión anterior. | ✅ Bitácora con 13 eventos (ingreso, permisos, posible caída, estoy bien, caída sin respuesta) y 27 mensajes del sistema con niveles INFO/AVISO/ERROR. El chat conserva el historial de sesiones anteriores. | `12-bitacora-eventos.png`, `12-bitacora-sistema.png`, `06-alerta-chat.png` |
