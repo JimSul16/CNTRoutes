@@ -1,0 +1,29 @@
+name: cnt_routes
+description: "CNT Routes - Andinista y rescatista con Starlink (Flutter + Supabase)."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_animate: ^4.5.2
+  flutter_map: ^8.4.0
+  geolocator: ^14.2.0
+  google_fonts: 8.2.1
+  http: ^1.7.0
+  intl: ^0.20.3
+  latlong2: ^0.10.1
+  provider: ^6.1.6
+  sensors_plus: ^7.1.1
+  supabase_flutter: ^2.18.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
